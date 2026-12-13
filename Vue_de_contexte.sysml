@@ -1,45 +1,48 @@
 package essaimDrones {
     package parts {
-        /* acteurs */
-        part def OperateurResponsable;
-        part def Encadrant;
-        part def TechnicienMaintenance;
-
-        /* système et contexte */
+        /* Système étudié */
         part def EssaimDrones;
-        part def Drone;
-        part def SatellitesGPS;
-        part def ReseauCommunication;
-        part def InstallationAInspecter;
-        part def EnvironnementDeVol;
-        part def ChargeurBatteries;
+        part def DroneInspection;
+        part def StationSol;
+        part def OperateurResponsable;
+
+        /* Éléments extérieurs en interaction avec le système */
+        part def ZoneInspection;
+        part def InfrastructureReseau;
+        part def SystemeGNSS;
+        part def Alimentation;
     }
 
     private import essaimDrones::parts::*;
 
     part def Contexte {
-        part operateur : OperateurResponsable;
-        part encadrant : Encadrant;
-        part technicien : TechnicienMaintenance[1..*];
-        part essaim : EssaimDrones {
-            part drone : Drone[2];
-        }
-        part gps : SatellitesGPS;
-        part reseau : ReseauCommunication;
-        part installation : InstallationAInspecter;
-        part environnement : EnvironnementDeVol;
-        part chargeur : ChargeurBatteries;
+        part essaim: EssaimDrones;
+        part drones: DroneInspection[2..*];
+        part stationSol: StationSol;
+        part operateur: OperateurResponsable;
+        part zone: ZoneInspection;
+        part reseau: InfrastructureReseau;
+        part gnss: SystemeGNSS;
+        part alimentation: Alimentation;
 
-        flow commande from operateur to essaim;
-        flow alerte from essaim to operateur;
-        flow arreteEnUrgence from encadrant to essaim;
-        flow entretient from technicien to essaim;
-        flow positionne from gps to essaim;
-        flow transmet from essaim to reseau;
-        flow transmet from reseau to essaim;
-        flow inspecte from essaim to installation;
-        flow perturbe from environnement to essaim;
-        flow recharge from chargeur to essaim;
+        /* Coordination directe entre les drones */
+        flow coordonne from drones to drones;
+
+        /* Échanges entre l’essaim et la station sol */
+        flow transmetDonnees from essaim to stationSol;
+        flow transmetConsignes from stationSol to essaim;
+
+        /* Interaction de l’opérateur avec la station sol */
+        flow commandeMission from operateur to stationSol;
+        flow afficheEtatMission from stationSol to operateur;
+
+        /* Interactions avec l’environnement */
+        flow observe from essaim to zone;
+        flow fournitPosition from gnss to drones;
+        flow fournitEnergie from alimentation to drones;
+
+        /* Support de communication entre drones et station sol */
         connect essaim to reseau;
+        connect stationSol to reseau;
     }
 }
