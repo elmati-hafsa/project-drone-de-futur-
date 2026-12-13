@@ -1,49 +1,32 @@
 package essaimDrones {
     package parts {
-        /* acteurs */
-        part def Utilisateur;
-        part def OperateurResponsable :> Utilisateur;
-        part def Encadrant :> Utilisateur;
-        part def TechnicienMaintenance;
-
-        /* système */
+        part def Operateur;
         part def EssaimDrones;
     }
 
     package useCases {
         private import essaimDrones::parts::*;
 
-        actor utilisateur : Utilisateur;
-        actor operateur : OperateurResponsable ::> utilisateur;
-        actor encadrant : Encadrant ::> utilisateur;
-        actor technicien : TechnicienMaintenance;
+        actor operateur : Operateur;
 
-        use case superviserMission {
-            ref actor utilisateur;
-        }
-        use case arreterEnUrgence {
-            ref actor utilisateur;
-        }
-        use case definirZone {
+        use case preparerMission {
             ref actor operateur;
         }
-        use case lancerMission {
+
+        use case superviserEssaim {
             ref actor operateur;
         }
+
+        use case consulterResultatsInspection {
+            ref actor operateur;
+        }
+
         use case recevoirAlertes {
             ref actor operateur;
         }
-        use case consulterRapport {
+
+        use case declencherArretUrgence {
             ref actor operateur;
-        }
-        use case mesurerPerformancesReseau {
-            ref actor operateur;
-        }
-        use case preparerDrones {
-            ref actor technicien;
-        }
-        use case mettreAJourModeleIA {
-            ref actor technicien;
         }
     }
 }
