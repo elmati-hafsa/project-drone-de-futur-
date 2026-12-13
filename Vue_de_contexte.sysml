@@ -1,48 +1,49 @@
 package essaimDrones {
     package parts {
-        /* Système étudié */
+        /* Acteur */
+        part def Operateur;
+
+        /* Système étudié et éléments de contexte */
         part def EssaimDrones;
         part def DroneInspection;
         part def StationSol;
-        part def OperateurResponsable;
-
-        /* Éléments extérieurs en interaction avec le système */
-        part def ZoneInspection;
-        part def InfrastructureReseau;
+        part def ReseauCommunication;
         part def SystemeGNSS;
-        part def Alimentation;
+        part def ZoneInspection;
+        part def Batterie;
     }
 
     private import essaimDrones::parts::*;
 
     part def Contexte {
-        part essaim: EssaimDrones;
-        part drones: DroneInspection[2..*];
-        part stationSol: StationSol;
-        part operateur: OperateurResponsable;
-        part zone: ZoneInspection;
-        part reseau: InfrastructureReseau;
-        part gnss: SystemeGNSS;
-        part alimentation: Alimentation;
+        /* Système étudié */
+        part essaim : EssaimDrones;
 
-        /* Coordination directe entre les drones */
-        flow coordonne from drones to drones;
+        /* Drones composant l’essaim */
+        part drones : DroneInspection[2..*];
 
-        /* Échanges entre l’essaim et la station sol */
-        flow transmetDonnees from essaim to stationSol;
-        flow transmetConsignes from stationSol to essaim;
+        /* Éléments extérieurs en interaction avec l’essaim */
+        part operateur : Operateur;
+        part stationSol : StationSol;
+        part reseau : ReseauCommunication;
+        part gnss : SystemeGNSS;
+        part zone : ZoneInspection;
+        part batteries : Batterie[2..*];
 
-        /* Interaction de l’opérateur avec la station sol */
+        /* Relations et flux */
         flow commandeMission from operateur to stationSol;
         flow afficheEtatMission from stationSol to operateur;
 
-        /* Interactions avec l’environnement */
-        flow observe from essaim to zone;
-        flow fournitPosition from gnss to drones;
-        flow fournitEnergie from alimentation to drones;
+        flow transmetConsignes from stationSol to essaim;
+        flow transmetDonnees from essaim to stationSol;
 
-        /* Support de communication entre drones et station sol */
-        connect essaim to reseau;
+        flow coordonne from drones to drones;
+
+        flow fournitPosition from gnss to drones;
+        flow observe from drones to zone;
+        flow fournitEnergie from batteries to drones;
+
         connect stationSol to reseau;
+        connect essaim to reseau;
     }
 }
