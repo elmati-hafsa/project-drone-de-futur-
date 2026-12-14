@@ -1,9 +1,10 @@
 package droneInspection {
     package parts {
-        /* Acteurs extérieurs au système */
-        part def Operateur;
-        part def StationSol;
-        part def ReseauCommunication;
+        /* Acteurs */
+        part def Utilisateur;
+        part def Operateur :> Utilisateur;
+        part def StationSol :> Utilisateur;
+        part def ReseauCommunication :> Utilisateur;
 
         /* Système étudié */
         part def Drone;
@@ -12,33 +13,29 @@ package droneInspection {
     package useCases {
         private import droneInspection::parts::*;
 
-        actor operateur : Operateur;
-        actor stationSol : StationSol;
-        actor reseau : ReseauCommunication;
+        actor utilisateur : Utilisateur;
+        actor operateur : Operateur :> utilisateur;
+        actor stationSol : StationSol :> utilisateur;
+        actor reseau : ReseauCommunication :> utilisateur;
 
         use case executerMissionInspection {
-            ref actor operateur;
-            ref actor stationSol;
+            ref actor utilisateur;
         }
 
         use case recevoirCommandes {
-            ref actor operateur;
-            ref actor stationSol;
-            ref actor reseau;
+            ref actor utilisateur;
         }
 
         use case transmettreTelemetrieEtAlertes {
-            ref actor operateur;
-            ref actor stationSol;
-            ref actor reseau;
+            ref actor utilisateur;
         }
 
         use case acquerirImagesEtMesures {
-            ref actor operateur;
+            ref actor utilisateur;
         }
 
         use case detecterAnomalie {
-            ref actor operateur;
+            ref actor utilisateur;
         }
     }
 }
