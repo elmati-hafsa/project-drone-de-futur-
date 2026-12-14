@@ -1,46 +1,43 @@
-package essaimDrones {
+package droneInspection {
     package parts {
-        /* Acteur */
-        part def OperateurResponsable;
-
-        /* Système étudié et éléments de contexte */
-        part def DroneInspection;
+        part def Drone;
         part def ReseauCommunication;
         part def StationSol;
-        part def TableauDeBord;
-        part def ZoneInspection;
+        part def Operateur;
         part def SystemeGNSS;
+        part def ZoneInspection;
         part def Batterie;
     }
 
-    private import essaimDrones::parts::*;
+    private import droneInspection::parts::*;
 
     part def Contexte {
-        part operateur : OperateurResponsable;
-        part drone : DroneInspection;
+        /* Drone étudié */
+        part drone : Drone;
+
+        /* Éléments extérieurs */
         part reseau : ReseauCommunication;
         part stationSol : StationSol;
-        part tableauDeBord : TableauDeBord;
-        part zone : ZoneInspection;
+        part operateur : Operateur;
         part gnss : SystemeGNSS;
+        part zone : ZoneInspection;
         part batterie : Batterie;
 
-        /* Opérateur et supervision */
-        flow commandeMission from operateur to tableauDeBord;
-        flow afficheEtatMission from tableauDeBord to operateur;
+        /* Le drone reçoit les consignes via le réseau */
+        flow transmetConsignes from stationSol to reseau;
+        flow relaieConsignes from reseau to drone;
 
-        /* Échanges entre le drone et la station sol via le réseau */
+        /* Le drone transmet ses données à la station sol via le réseau */
         flow transmetDonnees from drone to reseau;
-        flow transmetDonneesVersStation from reseau to stationSol;
-        flow transmetConsignesVersReseau from stationSol to reseau;
-        flow transmetConsignes from reseau to drone;
+        flow relaieDonnees from reseau to stationSol;
 
-        /* Environnement et ressources du drone */
-        flow observe from drone to zone;
+        /* L’opérateur commande et supervise depuis la station sol */
+        flow commandeMission from operateur to stationSol;
+        flow afficheEtatMission from stationSol to operateur;
+
+        /* Interactions directes avec le drone */
         flow fournitPosition from gnss to drone;
+        flow observe from drone to zone;
         flow fournitEnergie from batterie to drone;
-
-        /* Acheminement des données vers le tableau de bord */
-        flow transmetEtatMission from stationSol to tableauDeBord;
     }
 }
