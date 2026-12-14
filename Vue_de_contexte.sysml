@@ -1,49 +1,41 @@
 package essaimDrones {
     package parts {
-        /* Acteur */
-        part def Operateur;
-
-        /* Système étudié et éléments de contexte */
-        part def EssaimDrones;
+        /* Éléments du système et du contexte */
         part def DroneInspection;
-        part def StationSol;
         part def ReseauCommunication;
-        part def SystemeGNSS;
-        part def ZoneInspection;
-        part def Batterie;
+        part def StationSol;
+        part def TableauDeBord;
+        part def OperateurResponsable;
     }
 
     private import essaimDrones::parts::*;
 
     part def Contexte {
-        /* Système étudié */
-        part essaim : EssaimDrones;
+        /* Deux drones dans l’essaim */
+        part drone1 : DroneInspection;
+        part drone2 : DroneInspection;
 
-        /* Drones composant l’essaim */
-        part drones : DroneInspection[2..*];
-
-        /* Éléments extérieurs en interaction avec l’essaim */
-        part operateur : Operateur;
-        part stationSol : StationSol;
+        /* Communication et supervision */
         part reseau : ReseauCommunication;
-        part gnss : SystemeGNSS;
-        part zone : ZoneInspection;
-        part batteries : Batterie[2..*];
+        part stationSol : StationSol;
+        part tableauDeBord : TableauDeBord;
+        part operateur : OperateurResponsable;
 
-        /* Relations et flux */
-        flow commandeMission from operateur to stationSol;
-        flow afficheEtatMission from stationSol to operateur;
+        /* Drones vers le réseau */
+        flow transmetDonneesDrone1 from drone1 to reseau;
+        flow transmetDonneesDrone2 from drone2 to reseau;
 
-        flow transmetConsignes from stationSol to essaim;
-        flow transmetDonnees from essaim to stationSol;
+        /* Réseau vers les drones : consignes et commandes */
+        flow transmetConsignesDrone1 from reseau to drone1;
+        flow transmetConsignesDrone2 from reseau to drone2;
 
-        flow coordonne from drones to drones;
+        /* Réseau et station sol */
+        flow transmetDonneesVersStation from reseau to stationSol;
+        flow transmetConsignesVersReseau from stationSol to reseau;
 
-        flow fournitPosition from gnss to drones;
-        flow observe from drones to zone;
-        flow fournitEnergie from batteries to drones;
-
-        connect stationSol to reseau;
-        connect essaim to reseau;
+        /* Station sol, tableau de bord et opérateur */
+        flow transmetEtatMission from stationSol to tableauDeBord;
+        flow afficheEtatMission from tableauDeBord to operateur;
+        flow commandeMission from operateur to tableauDeBord;
     }
 }
