@@ -1,31 +1,43 @@
-package essaimDrones {
+package droneInspection {
     package parts {
+        /* Acteurs extérieurs au système */
         part def Operateur;
-        part def EssaimDrones;
+        part def StationSol;
+        part def ReseauCommunication;
+
+        /* Système étudié */
+        part def Drone;
     }
 
     package useCases {
-        private import essaimDrones::parts::*;
+        private import droneInspection::parts::*;
 
         actor operateur : Operateur;
+        actor stationSol : StationSol;
+        actor reseau : ReseauCommunication;
 
-        use case preparerMission {
+        use case executerMissionInspection {
+            ref actor operateur;
+            ref actor stationSol;
+        }
+
+        use case recevoirCommandes {
+            ref actor operateur;
+            ref actor stationSol;
+            ref actor reseau;
+        }
+
+        use case transmettreTelemetrieEtAlertes {
+            ref actor operateur;
+            ref actor stationSol;
+            ref actor reseau;
+        }
+
+        use case acquerirImagesEtMesures {
             ref actor operateur;
         }
 
-        use case superviserEssaim {
-            ref actor operateur;
-        }
-
-        use case consulterResultatsInspection {
-            ref actor operateur;
-        }
-
-        use case recevoirAlertes {
-            ref actor operateur;
-        }
-
-        use case declencherArretUrgence {
+        use case detecterAnomalie {
             ref actor operateur;
         }
     }
