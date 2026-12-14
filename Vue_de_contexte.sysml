@@ -23,19 +23,21 @@ package droneInspection {
         part zone : ZoneInspection;
         part batterie : Batterie;
 
-        /* Le drone reçoit les consignes via le réseau */
+        /* Échanges du drone avec la station sol via le réseau */
         flow transmetConsignes from stationSol to reseau;
         flow relaieConsignes from reseau to drone;
-
-        /* Le drone transmet ses données à la station sol via le réseau */
         flow transmetDonnees from drone to reseau;
         flow relaieDonnees from reseau to stationSol;
 
-        /* L’opérateur commande et supervise depuis la station sol */
+        /* Interaction de l’opérateur avec la station sol */
         flow commandeMission from operateur to stationSol;
         flow afficheEtatMission from stationSol to operateur;
 
-        /* Interactions directes avec le drone */
+        /* Interaction directe de l’opérateur avec le drone */
+        flow commandeDirecte from operateur to drone;
+        flow retourEtatDirect from drone to operateur;
+
+        /* Autres interactions directes */
         flow fournitPosition from gnss to drone;
         flow observe from drone to zone;
         flow fournitEnergie from batterie to drone;
