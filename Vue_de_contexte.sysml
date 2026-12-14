@@ -1,41 +1,46 @@
 package essaimDrones {
     package parts {
-        /* Éléments du système et du contexte */
+        /* Acteur */
+        part def OperateurResponsable;
+
+        /* Système étudié et éléments de contexte */
         part def DroneInspection;
         part def ReseauCommunication;
         part def StationSol;
         part def TableauDeBord;
-        part def OperateurResponsable;
+        part def ZoneInspection;
+        part def SystemeGNSS;
+        part def Batterie;
     }
 
     private import essaimDrones::parts::*;
 
     part def Contexte {
-        /* Deux drones dans l’essaim */
-        part drone1 : DroneInspection;
-        part drone2 : DroneInspection;
-
-        /* Communication et supervision */
+        part operateur : OperateurResponsable;
+        part drone : DroneInspection;
         part reseau : ReseauCommunication;
         part stationSol : StationSol;
         part tableauDeBord : TableauDeBord;
-        part operateur : OperateurResponsable;
+        part zone : ZoneInspection;
+        part gnss : SystemeGNSS;
+        part batterie : Batterie;
 
-        /* Drones vers le réseau */
-        flow transmetDonneesDrone1 from drone1 to reseau;
-        flow transmetDonneesDrone2 from drone2 to reseau;
+        /* Opérateur et supervision */
+        flow commandeMission from operateur to tableauDeBord;
+        flow afficheEtatMission from tableauDeBord to operateur;
 
-        /* Réseau vers les drones : consignes et commandes */
-        flow transmetConsignesDrone1 from reseau to drone1;
-        flow transmetConsignesDrone2 from reseau to drone2;
-
-        /* Réseau et station sol */
+        /* Échanges entre le drone et la station sol via le réseau */
+        flow transmetDonnees from drone to reseau;
         flow transmetDonneesVersStation from reseau to stationSol;
         flow transmetConsignesVersReseau from stationSol to reseau;
+        flow transmetConsignes from reseau to drone;
 
-        /* Station sol, tableau de bord et opérateur */
+        /* Environnement et ressources du drone */
+        flow observe from drone to zone;
+        flow fournitPosition from gnss to drone;
+        flow fournitEnergie from batterie to drone;
+
+        /* Acheminement des données vers le tableau de bord */
         flow transmetEtatMission from stationSol to tableauDeBord;
-        flow afficheEtatMission from tableauDeBord to operateur;
-        flow commandeMission from operateur to tableauDeBord;
     }
 }
