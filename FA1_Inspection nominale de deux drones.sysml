@@ -1,49 +1,76 @@
-action scenarioInspectionNominale {
-    attribute missionRecue : Boolean;
-    attribute essaimDisponible : Boolean;
-    attribute liaisonDisponible : Boolean;
-    attribute inspectionTerminee : Boolean;
-    attribute inspectionAContinuer : Boolean;
+package essaimDrones {
+    private import ScalarValues::Boolean;
 
-    action recevoirPlanMission;
-    action verifierDisponibiliteEssaim;
-    action signalerIndisponibilite;
-    action repartirZonesEntreDrones;
-    action transmettreConsignesAuxDrones;
-    action drone1InspecterSaZone;
-    action drone2InspecterSaZone;
-    action transmettreDonneesDrone1;
-    action transmettreDonneesDrone2;
-    action coordonnerEssaimDepuisStationSol;
-    action transmettreRapportFinal;
+    action scenarioInspectionAvecCoordination {
+        attribute missionRecue : Boolean;
+        attribute essaimPret : Boolean;
+        attribute liaisonDisponible : Boolean;
+        attribute anomalieDetectee : Boolean;
+        attribute zonesInspectees : Boolean;
 
-    decide decideDisponibilite;
-    decide decideFinInspection;
-    merge mergeInspection;
+        action recevoirPlanMission;
+        action verifierDisponibiliteEssaim;
+        action signalerIndisponibilite;
+        action repartirZonesEntreDrones;
+        action transmettreConsignesAuxDrones;
 
-    first start;
-    succession start if missionRecue then recevoirPlanMission;
-    then verifierDisponibiliteEssaim;
-    then decideDisponibilite;
+        action transmettrePositionDrone1AuDrone2;
+        action transmettrePositionDrone2AuDrone1;
+        action partagerProgressionEntreDrones;
+        action ajusterProgressionDesDrones;
 
-    if essaimDisponible and liaisonDisponible
-        then repartirZonesEntreDrones;
-    if not essaimDisponible or not liaisonDisponible
-        then signalerIndisponibilite;
+        action drone1InspecterSaZone;
+        action drone2InspecterSaZone;
+        action transmettreDonneesDrone1AStationSol;
+        action transmettreDonneesDrone2AStationSol;
+        action traiterDonneesEtCoordonnerEssaim;
+        action transmettreAlerteOperateur;
+        action transmettreRapportFinal;
 
-    succession signalerIndisponibilite then done;
+        decide decideDisponibilite;
+        decide decideAnomalie;
+        decide decideFinInspection;
+        merge mergeAnalyse;
+        merge mergeInspection;
 
-    then transmettreConsignesAuxDrones;
-    then drone1InspecterSaZone;
-    then transmettreDonneesDrone1;
-    then drone2InspecterSaZone;
-    then transmettreDonneesDrone2;
-    then coordonnerEssaimDepuisStationSol;
-    then decideFinInspection;
+        first start;
+        succession start if missionRecue then recevoirPlanMission;
+        then verifierDisponibiliteEssaim;
+        then decideDisponibilite;
 
-    if inspectionTerminee then transmettreRapportFinal;
-    if inspectionAContinuer then mergeInspection;
+        if essaimPret and liaisonDisponible
+            then repartirZonesEntreDrones;
+        if not essaimPret or not liaisonDisponible
+            then signalerIndisponibilite;
 
-    succession mergeInspection then transmettreConsignesAuxDrones;
-    succession transmettreRapportFinal then done;
+        succession signalerIndisponibilite then done;
+
+        then transmettreConsignesAuxDrones;
+
+        /* Échanges directs entre les drones */
+        then transmettrePositionDrone1AuDrone2;
+        then transmettrePositionDrone2AuDrone1;
+        then partagerProgressionEntreDrones;
+        then ajusterProgressionDesDrones;
+
+        /* Inspection et transmission des résultats */
+        then drone1InspecterSaZone;
+        then drone2InspecterSaZone;
+        then transmettreDonneesDrone1AStationSol;
+        then transmettreDonneesDrone2AStationSol;
+        then traiterDonneesEtCoordonnerEssaim;
+        then decideAnomalie;
+
+        if anomalieDetectee then transmettreAlerteOperateur;
+        if not anomalieDetectee then mergeAnalyse;
+
+        succession transmettreAlerteOperateur then mergeAnalyse;
+        then decideFinInspection;
+
+        if zonesInspectees then transmettreRapportFinal;
+        if not zonesInspectees then mergeInspection;
+
+        succession mergeInspection then transmettreConsignesAuxDrones;
+        succession transmettreRapportFinal then done;
+    }
 }
