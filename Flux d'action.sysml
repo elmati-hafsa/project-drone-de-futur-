@@ -1,17 +1,15 @@
 package essaimDrones {
     private import ScalarValues::Boolean;
 
-    /* Scénario 1 : inspection nominale avec coordination des drones */
+    /* Scénario 1 : inspection nominale */
     action inspectionNominale {
         attribute missionRecue : Boolean;
         attribute essaimPret : Boolean;
         attribute liaisonDisponible : Boolean;
         attribute inspectionTerminee : Boolean;
-        attribute anomalieDetectee : Boolean;
 
         action recevoirPlanMission;
         action verifierDisponibiliteEssaim;
-        action signalerIndisponibilite;
         action repartirZonesEntreDrones;
         action transmettreConsignesAuxDrones;
         action transmettrePositionDrone1AuDrone2;
@@ -21,13 +19,10 @@ package essaimDrones {
         action drone2InspecterSaZone;
         action transmettreDonneesAStationSol;
         action coordonnerEssaimDepuisStationSol;
-        action transmettreAlerteOperateur;
         action transmettreRapportFinal;
 
         decide decideDisponibilite;
-        decide decideAnomalie;
         decide decideFinInspection;
-        merge mergeAnomalie;
         merge mergeInspection;
 
         first start;
@@ -38,9 +33,7 @@ package essaimDrones {
         if essaimPret and liaisonDisponible
             then repartirZonesEntreDrones;
         if not essaimPret or not liaisonDisponible
-            then signalerIndisponibilite;
-
-        succession signalerIndisponibilite then done;
+            then done;
 
         then transmettreConsignesAuxDrones;
         then transmettrePositionDrone1AuDrone2;
@@ -50,12 +43,6 @@ package essaimDrones {
         then drone2InspecterSaZone;
         then transmettreDonneesAStationSol;
         then coordonnerEssaimDepuisStationSol;
-        then decideAnomalie;
-
-        if anomalieDetectee then transmettreAlerteOperateur;
-        if not anomalieDetectee then mergeAnomalie;
-
-        succession transmettreAlerteOperateur then mergeAnomalie;
         then decideFinInspection;
 
         if inspectionTerminee then transmettreRapportFinal;
@@ -93,7 +80,7 @@ package essaimDrones {
     }
 
     /* Scénario 3 : arrêt d’urgence */
-    action arretUrgenceEssaim {
+    action arretUrgence {
         attribute missionEnCours : Boolean;
         attribute arretUrgenceRecu : Boolean;
 
@@ -118,7 +105,7 @@ package essaimDrones {
         then done;
     }
 
-    /* Scénario 4 : anomalie détectée par le drone 1 */
+    /* Scénario 4 : anomalie détectée */
     action anomalieDetectee {
         attribute missionEnCours : Boolean;
         attribute anomalieDetectee : Boolean;
